@@ -1,4 +1,6 @@
 Welcome to the DependencyInjector wiki!
 
 
-release: `mvn install -DperformRelease=true -DcreateChecksum=true`
+Release dry run:
+`mvn release:prepare -DdryRun=true -P release`
+<!-- release: `mvn install -DperformRelease=true -DcreateChecksum=true` -->
