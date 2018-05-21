@@ -1,12 +1,10 @@
 ## Introduction
 To allow customizable behavior, most behavior of the injector is provided by different _handlers_. The injector provides some default ones which are responsible for how the injector behaves by default. However, custom handlers may be added to the injector, and default handlers may be removed.
 
-For example, when the injector is called with `injector.getSingleton(MyClass.class)`, it goes through the following chain of handlers:
+For example, when the injector is called with `injector.getSingleton(MyClass.class)`, it calls the methods on all configured handlers in the following order:
 
-1. Go through all **PreConstructHandlers**: These have the possibility to map the requested class to a child class and to perform some validation on the class name before anything is instantiated (e.g. the package).
-1. Loop through each **InstantiationProvider** until the first one returns an _instantiation method_ for the class. An instantiation method knows how to create an object of the given class. In turn, the instantiation method tells the injector which classes it needs in order to create the class.
-1. Each dependency of the instantiation method is passed through the **DependencyHandlers**. The first dependency handler that returns an object of the given type will be passed to the instantiation method.
-1. Finally, the object is instantiated and the created object is run through all **PostConstructHandlers**. Such handlers can perform actions on the object (e.g. executing the `@PostConstruct` method) or they may return another object that should be returned from the injector instead (e.g. a proxy around the real object).
+1. Handler#resolve is called until the first handler returns a `Resolution`. This method is suitable for preliminary validation and for finding out how the object should be constructed.
+1. Once the object is instantiated it is passed to Handler#postProcess. Actions on the object can be performed here (such as invoking `@PostConstruct` methods) or the object to be returned from the injector can be modified (e.g. to wrap a proxy around it).
 
 ## Defining the injector's handlers
 If you want to use the injector with its default behavior, you can simply use the following code:
