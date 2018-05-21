@@ -1,5 +1,5 @@
 ## Introduction
-To allow customizable behavior, most behavior of the injector is provided by different types of _handlers_. The injector provides some default ones which are responsible for how the injector behaves by default. However, custom handlers may be added to the injector, and default handlers may be removed.
+To allow customizable behavior, most behavior of the injector is provided by different _handlers_. The injector provides some default ones which are responsible for how the injector behaves by default. However, custom handlers may be added to the injector, and default handlers may be removed.
 
 For example, when the injector is called with `injector.getSingleton(MyClass.class)`, it goes through the following chain of handlers:
 
@@ -32,12 +32,7 @@ List<Handler> handlers = InjectorBuilder
     .createDefaultHandlers("root.package.of.project");
 
 // Remove all handlers of InstantiationProvidertype
-Iterator<Handler> iterator = handlers.iterator();
-while (iterator.hasNext()) {
-	if (iterator.next() instanceof InstantiationProvider) {
-		iterator.remove();
-	}
-}
+handlers.removeIf(handler -> handler instanceof InstantiationProvider);
 
 // Create injector with the modified handlers
 Injector injector = new InjectorBuilder()
@@ -46,31 +41,26 @@ Injector injector = new InjectorBuilder()
     .create();
 ```
 
-## Handler types
-All handlers must extend a known child interface. We now look at each child interface.
+## Handler methods
+Notice that all methods on the Handler interface are empty default methods. This allows you to only extend the methods you need. We now look at each method separately.
 
-### PreConstructHandler
-Called when a class' object is requested, before anything has been constructed yet. The handler may remap the requested class to a child class and perform some validation that the requested class is indeed meant to pass through the injector (e.g. package validation).
+### resolve(ResolutionContext resolutionContext)
+Called when an object is requested, before anything has been constructed yet. Handlers may remap the requested class to a child class by modifying the ResolutionContext that is passed in to it. This is also the ideal method to perform some validation that the requested class is indeed meant to pass through the injector (e.g. package validation).
 
-Example: [PreConstructPackageValidator](https://github.com/ljacqu/DependencyInjector/blob/master/src/main/java/ch/jalu/injector/handlers/preconstruct/PreConstructPackageValidator.java), validates that the requested class is in the project's package
+If the handler is responsible for constructing the object, a `Resolution<?>` object is returned from the method, null otherwise (e.g. if the handler only handles a specific type or if the handler only performs validation).
 
-### PostConstructHandler
-Handlers of this type are called _after_ the object has been created. PostConstruct handlers can perform actions on the fully constructed object, or return another object that will be returned from the injector instead.
+Example: [SavedAnnotationsHandler](https://github.com/ljacqu/DependencyInjector/blob/master/injector/src/main/java/ch/jalu/injector/handlers/dependency/SavedAnnotationsHandler.java), matches if a dependency has an annotation for which it has a value
 
-Examples: [PostConstructMethodInvoker](https://github.com/ljacqu/DependencyInjector/blob/master/src/main/java/ch/jalu/injector/handlers/postconstruct/PostConstructMethodInvoker.java), executes `@PostConstruct` methods; [ProfilePostConstructHandler](https://github.com/ljacqu/DependencyInjector/blob/master/src/test/java/ch/jalu/injector/handlers/testimplementations/ProfilePostConstructHandler.java), wraps classes around a proxy when `@Profile` annotation is found. The latter class is in the test module and just serves as a demo!
+### postProcess(Object object, ResolutionContext context, Resolution<?> resolution)
+This method is called _after_ the object has been created. PostConstruct handlers can perform actions on the fully constructed object, or return another object that will be returned from the injector instead (e.g. for wrapping it in a proxy).
 
-### InstantiationProvider
-Instantiation providers return an [Instantiation](https://github.com/ljacqu/DependencyInjector/blob/master/src/main/java/ch/jalu/injector/handlers/instantiation/Instantiation.java) object for the given class when possible, which tells the injector which objects it must pass to it so it can create an object of the given class.
+Examples: [PostConstructMethodInvoker](https://github.com/ljacqu/DependencyInjector/blob/master/injector/src/main/java/ch/jalu/injector/handlers/postconstruct/PostConstructMethodInvoker.java), executes `@PostConstruct` methods; [ProfilePostConstructHandler](https://github.com/ljacqu/DependencyInjector/blob/master/injector/src/test/java/ch/jalu/injector/handlers/testimplementations/ProfilePostConstructHandler.java), wraps classes around a proxy when `@Profile` annotation is found. The latter class is in the test module and just serves as a demo!
 
-Example: [FieldInjectionProvider](https://github.com/ljacqu/DependencyInjector/blob/master/src/main/java/ch/jalu/injector/handlers/instantiation/FieldInjectionProvider.java), provides an Instantiation object for classes that use field injection.
+### onAnnotation(Class<? extends Annotation> annotationType, Object object)
+This method is called when `Injector#provide(Class, Object)` is invoked. By default it saves the given `Object` for the provided annotation class, cf. the previously mentioned [SavedAnnotationsHandler](https://github.com/ljacqu/DependencyInjector/blob/master/injector/src/main/java/ch/jalu/injector/handlers/dependency/SavedAnnotationsHandler.java).
 
-### DependencyHandler
-Instantiation objects declare dependencies that they need to have to be able to instantiate the object. Each dependency is passed to the dependency handlers, which may return an object to be used.
+### onProvider(Class<T> clazz, Provider<? extends T> provider)
+When `Injector#registerProvider(Class, Provider)` is invoked, this method is called on the handlers. By default, the providers that are passed serve as custom instantiation type, see [ProviderHandler](https://github.com/ljacqu/DependencyInjector/blob/master/injector/src/main/java/ch/jalu/injector/handlers/instantiation/ProviderHandler.java).
 
-Example: [AllInstancesAnnotationHandler](https://github.com/ljacqu/DependencyInjector/blob/master/src/main/java/ch/jalu/injector/handlers/dependency/AllInstancesAnnotationHandler.java), which allows things like `@AllInstances List<ParentClass>` to be injected with all known implementations of `ParentClass`. (Not included as default handler due to dependency on the _reflections_ project.)
-
-### AnnotationValueHandler
-AnnotationValueHandlers are called when `Injector#provide(Class, Object)` is invoked. By default it saves the given `Object` for the provided annotation class, cf. [SavedAnnotationsHandler](https://github.com/ljacqu/DependencyInjector/blob/master/src/main/java/ch/jalu/injector/handlers/dependency/SavedAnnotationsHandler.java).
-
-### ProviderHandler
-Handlers of this type are called when `Injector#registerProvider(Class, Provider)` or `Injector#registerProvider(Class, Class)` is called. By default, the providers that are passed serve as custom instantiation type, see [ProviderHandlerImpl](https://github.com/ljacqu/DependencyInjector/blob/master/src/main/java/ch/jalu/injector/handlers/provider/ProviderHandlerImpl.java).
+### onProviderClass(Class<T> clazz, Class<Provider<? extends T>> providerClass)
+This method is called on all handlers when `Injector#registerProvider(Class, Class)` is invoked.
