@@ -22,3 +22,6 @@ If fails, `mvn release:rollback -P release`
 - Close Github milestone
 - Update version in README and add entry to changelog
 - Adjust versions in testmodule
+
+# Show new dependency versions
+`mvn versions:display-dependency-updates`
