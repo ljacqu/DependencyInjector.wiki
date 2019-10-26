@@ -13,7 +13,7 @@ public class SampleClass {
 }
 ```
 
-Then, when invoking `injector.newInstance(SampleClass.class)`, the initializer looks for members with `@Inject` (i.e. `UserService`, `PermissionsManager`) and supplies them. Either it has already instantiated these classes and just passes the instance, or it will instantiate these dependencies as well, using the same principle again (find what is annotated with `@Inject` and try to supply them).
+Then, when calling `injector.newInstance(SampleClass.class)`, the injector looks for members with `@Inject` (i.e. `UserService`, `PermissionsManager`) and supplies them. Either it has already instantiated these classes and just passes the instance, or it will instantiate these dependencies as well, using the same principle again (find what is annotated with `@Inject` and try to supply them).
 
 ## Injection methods
 
@@ -46,7 +46,7 @@ As a fallback to make things running smoothly and avoid unnecessary empty constr
 
 ## Scopes
 
-The AuthMe injector supports two scopes. :warning: Unlike the JSR-330 standard, the scope defaults to singleton.
+The injector supports two scopes. :warning: Unlike the JSR-330 standard, the scope defaults to singleton.
 
 ### Singleton
 
@@ -92,16 +92,20 @@ public class FolderManager {
    @DataFolder
    private File dataFolder;
    
-   // Or: public FolderManager(@DataFolder File dataFolder) { }
+   // Alternatively:
+   // @Inject
+   // public FolderManager(@DataFolder File dataFolder) { }
 }
 ```
 
-<s>Register the value of the annotation with the initializer's method:</s> **FIXME**
+Register a value for an annotation by doing the following:
 
 ```java
-injector.provide(PluginFolder.class, new File("/plugins"));
-FolderManager mgr = injector.get(FolderManager.class);
+injector.provide(DataFolder.class, new File("/data"));
+FolderManager folderManager = injector.get(FolderManager.class);
 ```
+
+See the injector interface for further methods it offers.
 
 ### @Qualifier, @Named
 
