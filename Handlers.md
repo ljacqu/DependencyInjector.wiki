@@ -29,7 +29,7 @@ The `InjectorBuilder` class offers various methods e.g. if you want to remove sp
 List<Handler> handlers = InjectorBuilder
     .createDefaultHandlers("root.package.of.project");
 
-// Remove all handlers of InstantiationProvidertype
+// Remove all handlers of InstantiationProvider type
 handlers.removeIf(handler -> handler instanceof InstantiationProvider);
 
 // Create injector with the modified handlers
@@ -52,7 +52,7 @@ Example: [SavedAnnotationsHandler](https://github.com/ljacqu/DependencyInjector/
 ### postProcess(Object object, ResolutionContext context, Resolution<?> resolution)
 This method is called _after_ the object has been created. PostConstruct handlers can perform actions on the fully constructed object, or return another object that will be returned from the injector instead (e.g. for wrapping it in a proxy).
 
-Examples: [PostConstructMethodInvoker](https://github.com/ljacqu/DependencyInjector/blob/master/injector/src/main/java/ch/jalu/injector/handlers/postconstruct/PostConstructMethodInvoker.java), executes `@PostConstruct` methods; [ProfilePostConstructHandler](https://github.com/ljacqu/DependencyInjector/blob/master/injector/src/test/java/ch/jalu/injector/handlers/testimplementations/ProfilePostConstructHandler.java), wraps classes around a proxy when `@Profile` annotation is found. The latter class is in the test module and just serves as a demo!
+Examples: [PostConstructMethodInvoker](https://github.com/ljacqu/DependencyInjector/blob/master/injector/src/main/java/ch/jalu/injector/handlers/postconstruct/PostConstructMethodInvoker.java), executes `@PostConstruct` methods; [ProfilePostConstructHandler](https://github.com/ljacqu/DependencyInjector/blob/master/injector/src/test/java/ch/jalu/injector/handlers/testimplementations/ProfilePostConstructHandler.java), wraps classes around a proxy when `@Profile` annotation is found. The latter class is in the test scope and just serves as a demo!
 
 ### onAnnotation(Class<? extends Annotation> annotationType, Object object)
 This method is called when `Injector#provide(Class, Object)` is invoked. By default it saves the given `Object` for the provided annotation class, cf. the previously mentioned [SavedAnnotationsHandler](https://github.com/ljacqu/DependencyInjector/blob/master/injector/src/main/java/ch/jalu/injector/handlers/dependency/SavedAnnotationsHandler.java).
@@ -62,3 +62,4 @@ When `Injector#registerProvider(Class, Provider)` is invoked, this method is cal
 
 ### onProviderClass(Class<T> clazz, Class<Provider<? extends T>> providerClass)
 This method is called on all handlers when `Injector#registerProvider(Class, Class)` is invoked.
+Example: [ProviderHandler](https://github.com/ljacqu/DependencyInjector/blob/master/injector/src/main/java/ch/jalu/injector/handlers/instantiation/ProviderHandler.java), which also implements the aforementioned `onProvider(Class, Provider)` method.
