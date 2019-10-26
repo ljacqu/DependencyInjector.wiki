@@ -29,8 +29,8 @@ The `InjectorBuilder` class offers various methods e.g. if you want to remove sp
 List<Handler> handlers = InjectorBuilder
     .createDefaultHandlers("root.package.of.project");
 
-// Remove all handlers of InstantiationProvider type
-handlers.removeIf(handler -> handler instanceof InstantiationProvider);
+// Remove all handlers of DirectInstantiationProvider type
+handlers.removeIf(handler -> handler instanceof DirectInstantiationProvider);
 
 // Create injector with the modified handlers
 Injector injector = new InjectorBuilder()
