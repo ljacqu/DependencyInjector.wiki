@@ -6,6 +6,7 @@ Note to self on how to release the project.
 - Latest build successful
 - Testmodule run successfully
 - No local changes
+- Dependencies branch merged (or intentionally not)
 
 ### Prepare release
 - `mvn release:prepare -P release`
