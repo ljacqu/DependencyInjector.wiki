@@ -16,7 +16,10 @@ By default:
   - this is why I don't think we should have a fallback name by default -> retrieval by Class anyway better
   - name unique across all types
 - throw if multiple qualifier annotations are used
-  - also if a subclass has some qualifier and the parent class has one
+  - ~~also if a subclass has some qualifier and the parent class has one~~
+- qualifiers are not inherited, i.e. when a class is being looked at, the qualifier only counts for that class exactly
+  - By default, disallow (or ignore) qualifiers on interfaces & abstract classes
+- if a qualifier is specified at an injection point but never declared on a class, throw an error
 
 ## API design
 - `Identification` (or Guice calls it `Key` I think) object to identify a singleton -> open for extension
@@ -49,3 +52,6 @@ Possible idea:
   - Configurable to disable?
 - Annotation that injects a newly created logger or config
   - Probably not out of the box, but easily extendable mechanism that picks up on special annotations would be cool
+- Custom scopes
+  - Ability to create "request-scope" instances with other request scope dependencies
+  - Define custom scope at injection point? And/or on class?
