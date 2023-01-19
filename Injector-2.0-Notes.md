@@ -34,3 +34,13 @@ By default:
 # Test runner/extension
 - Goal would be to drop this. Maybe provide a util class instead that sets things up without needing JUnit as dependency.
 - More analysis of how AuthMe uses the runner currently is needed to find a suitable replacement. Assumption is only AuthMe uses this.
+
+Possible idea:
+- Register all mocks on the injector
+- Functionality to inject dependencies into a given object; throws if some unavailable
+  - Would also run `@PostConstruct` methods
+- This combined in a util (in AuthMe) would seal the deal?
+
+# Other concerns / Future ideas
+- More awareness of generic types (distinguish `Service<A>` from `Service<B>` out of the box)
+  - Ideally use JavaTypeResolver
