@@ -44,3 +44,8 @@ Possible idea:
 # Other concerns / Future ideas
 - More awareness of generic types (distinguish `Service<A>` from `Service<B>` out of the box)
   - Ideally use JavaTypeResolver
+- `@Primary` like Spring? Probably exceeds our desired scope
+- Maintain ability to instantiate classes without `@Inject` with no-args constructor
+  - Configurable to disable?
+- Annotation that injects a newly created logger or config
+  - Probably not out of the box, but easily extendable mechanism that picks up on special annotations would be cool
