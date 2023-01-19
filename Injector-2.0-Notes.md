@@ -18,6 +18,12 @@ By default:
 - throw if multiple qualifier annotations are used
   - also if a subclass has some qualifier and the parent class has one
 
+## API design
+- `Identification` (or Guice calls it `Key` I think) object to identify a singleton -> open for extension
+  - Need to ensure that our matching @Qualifier by type only can still be extended, so also by the front-facing Injector methods
+- How to register an object that has @Qualifier information?
+  - Probably low-prio and not really needed?
+
 # Awareness of super types
 - Keep a separate type store with type information
 - Exclude some common interfaces/types for less noise? In the sense of `Serializable`, `Object`
